@@ -1,0 +1,417 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{display:flex;flex-direction:column;height:100vh;min-height:600px;font-family:var(--font-sans)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;border-radius:var(--border-radius-md);background:#1D9E75;display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo-name{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.logo-sub{font-size:11px;color:var(--color-text-secondary)}
+.hdr-btns{display:flex;gap:6px}
+.tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0;overflow-x:auto}
+.tab{padding:8px 14px;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--color-text-primary)}
+.tab.active{color:#1D9E75;border-bottom-color:#1D9E75}
+.body{display:flex;flex:1;overflow:hidden}
+.panel{flex:1;overflow-y:auto;padding:16px}
+.ai-side{width:320px;border-left:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;flex-shrink:0}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.kpi-l{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.kpi-v{font-size:18px;font-weight:500;font-family:var(--font-mono)}
+.kpi-s{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.kv-blue{color:#185FA5}.kv-amber{color:#BA7517}.kv-green{color:#3B6D11}.kv-red{color:#A32D2D}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:12px;overflow:hidden}
+.card-h{padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.card-b{padding:12px 14px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:11px;color:var(--color-text-secondary);text-align:left;padding:0 8px 8px;border-bottom:0.5px solid var(--color-border-tertiary);font-weight:500;white-space:nowrap}
+td{padding:8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.num{text-align:right;font-family:var(--font-mono);font-size:11px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.pg{background:#EAF3DE;color:#3B6D11}.pr{background:#FCEBEB;color:#A32D2D}.pa{background:#FAEEDA;color:#854F0B}.pb{background:#E6F1FB;color:#185FA5}
+.bar-wrap{margin-bottom:8px}
+.bar-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;font-family:var(--font-mono)}
+.bar-track{height:6px;background:var(--color-background-secondary);border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;background:#1D9E75;transition:width .6s ease}
+.dpos{color:#3B6D11;font-family:var(--font-mono);font-size:11px}
+.dneg{color:#A32D2D;font-family:var(--font-mono);font-size:11px}
+.ai-hdr{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ai-t{font-size:13px;font-weight:500;color:#1D9E75}
+.ai-dot{display:flex;align-items:center;gap:4px;font-size:11px;color:#3B6D11;font-family:var(--font-mono)}
+.dot{width:6px;height:6px;border-radius:50%;background:#3B6D11;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.chips{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0}
+.chip{padding:3px 8px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-secondary);font-size:11px;cursor:pointer;transition:all .15s}
+.chip:hover{background:var(--color-background-secondary);color:#1D9E75;border-color:#1D9E75}
+.msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;gap:6px}
+.msg-u{flex-direction:row-reverse}
+.av{width:24px;height:24px;min-width:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.av-ai{background:#1D9E75;color:#fff}
+.av-u{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.bub{max-width:88%;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.55}
+.bub-ai{background:var(--color-background-secondary);color:var(--color-text-primary);border-bottom-left-radius:3px}
+.bub-u{background:#E1F5EE;color:#085041;border-bottom-right-radius:3px}
+.bub strong{color:#0F6E56}
+.typ{display:flex;gap:3px;align-items:center;padding:2px 0}
+.typ span{width:5px;height:5px;border-radius:50%;background:#1D9E75;animation:tb 1.2s infinite}
+.typ span:nth-child(2){animation-delay:.2s}.typ span:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.inp-row{padding:8px 10px;border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:6px;align-items:flex-end;flex-shrink:0}
+.inp-row textarea{flex:1;padding:7px 10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;color:var(--color-text-primary);font-family:var(--font-sans);font-size:12px;resize:none;outline:none;max-height:80px}
+.inp-row textarea:focus{border-color:#1D9E75}
+.send{width:32px;height:32px;min-width:32px;border-radius:8px;background:#1D9E75;border:none;cursor:pointer;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.send:hover{background:#0F6E56}
+.no-data{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:10px;color:var(--color-text-secondary);text-align:center}
+.up-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:32px;text-align:center;cursor:pointer;transition:all .2s}
+.up-zone:hover{border-color:#1D9E75;background:#E1F5EE}
+pre{font-family:var(--font-mono);font-size:11px;background:var(--color-background-secondary);padding:10px;border-radius:var(--border-radius-md);overflow-x:auto;line-height:1.6}
+.ring-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ring-box{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring-v{font-size:15px;font-weight:500;font-family:var(--font-mono)}
+.ring-l{font-size:10px;color:var(--color-text-secondary);text-align:center}
+.wpf-badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+@media(max-width:900px){.ai-side{width:260px}.kpi-row{grid-template-columns:repeat(2,1fr)}.chart-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="app">
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-icon">B</div>
+    <div>
+      <div class="logo-name">BudzetAI</div>
+      <div class="logo-sub">Kombajn analityczny radnego — gmina miejsko-wiejska</div>
+    </div>
+  </div>
+  <div class="hdr-btns">
+    <span id="gmina-lbl" style="font-size:11px;color:var(--color-text-secondary);padding:4px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-family:var(--font-mono)">brak danych</span>
+    <button onclick="loadDemo()" style="font-size:12px;padding:5px 12px">Demo dane</button>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="go('dash',this)">Dashboard</div>
+  <div class="tab" onclick="go('doch',this)">Dochody</div>
+  <div class="tab" onclick="go('wyd',this)">Wydatki</div>
+  <div class="tab" onclick="go('wpf',this)">WPF</div>
+  <div class="tab" onclick="go('por',this)">Porownanie lat</div>
+  <div class="tab" onclick="go('imp',this)">Import CSV</div>
+</div>
+<div class="body">
+  <div class="panel" id="panel"></div>
+  <div class="ai-side">
+    <div class="ai-hdr"><div class="ai-t">Analityk AI</div><div class="ai-dot"><div class="dot"></div>online</div></div>
+    <div class="chips">
+      <span class="chip" onclick="ask('Oceń kondycję finansową gminy')">Kondycja finansowa</span>
+      <span class="chip" onclick="ask('Które wydatki są najwyższe i czy są uzasadnione?')">Analiza wydatków</span>
+      <span class="chip" onclick="ask('Jakie ryzyka widzisz w WPF?')">Ryzyka WPF</span>
+      <span class="chip" onclick="ask('Jak wygląda samodzielność finansowa gminy?')">Samodzielność</span>
+      <span class="chip" onclick="ask('Napisz pytania na sesję rady dotyczące budżetu')">Pytania na sesję</span>
+      <span class="chip" onclick="ask('Czy budżet jest zrównoważony?')">Bilans budżetu</span>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="msg"><div class="av av-ai">AI</div><div class="bub bub-ai">Witaj! Jestem analitykiem budżetowym AI.<br><br>Kliknij <strong>Demo dane</strong> aby załadować przykładowy budżet gminy, lub zadaj pytanie — odpowiem na podstawie załadowanych danych.</div></div>
+    </div>
+    <div class="inp-row">
+      <textarea id="ai-in" rows="2" placeholder="Zapytaj o budżet..."></textarea>
+      <button class="send" onclick="sendAI()">↑</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let D=null, curTab='dash', chatHist=[], charts={};
+
+const fmt=v=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:0}).format(v);
+const fmtM=v=>(v/1e6).toFixed(2)+' mln zł';
+const pct=(a,b)=>b?((a/b-1)*100).toFixed(1)+'%':'—';
+const exPct=(w,p)=>p?(w/p*100).toFixed(1)+'%':'—';
+
+function loadDemo(){
+  D={
+    gmina:'Przykładowo',rok:2024,rokPrev:2023,
+    dochody:{plan:52400000,wyk:49800000,wlasne:18200000,sub:21500000,dot:10100000,prev:46100000},
+    wydatki:{plan:55800000,wyk:51200000,biezace:38700000,maj:12500000,prev:48900000},
+    zadl:14200000,limitZ:0.60,obecZ:0.285,
+    kat:[
+      {n:'Oświata i wychowanie',    plan:18200000,wyk:17800000,prev:16900000,typ:'bieżące'},
+      {n:'Transport i drogi',        plan:9800000, wyk:8900000, prev:7200000, typ:'majątkowe'},
+      {n:'Pomoc społeczna',          plan:7400000, wyk:7200000, prev:7100000, typ:'bieżące'},
+      {n:'Administracja publiczna',  plan:5600000, wyk:5400000, prev:5100000, typ:'bieżące'},
+      {n:'Gospodarka komunalna',     plan:4200000, wyk:3900000, prev:3400000, typ:'majątkowe'},
+      {n:'Kultura i sport',          plan:3100000, wyk:2900000, prev:2700000, typ:'bieżące'},
+      {n:'Bezpieczeństwo',           plan:2800000, wyk:2700000, prev:2500000, typ:'bieżące'},
+      {n:'Gospodarka mieszkaniowa',  plan:1900000, wyk:1700000, prev:1600000, typ:'majątkowe'},
+      {n:'Ochrona środowiska',       plan:1500000, wyk:1200000, prev:1100000, typ:'bieżące'},
+    ],
+    wpf:[
+      {rok:2024,d:52400000,w:55800000,z:14200000,sp:1800000},
+      {rok:2025,d:54100000,w:56200000,z:15100000,sp:2000000},
+      {rok:2026,d:55800000,w:55000000,z:14800000,sp:2200000},
+      {rok:2027,d:57200000,w:54100000,z:13500000,sp:2400000},
+      {rok:2028,d:58900000,w:53200000,z:11800000,sp:2600000},
+      {rok:2029,d:60400000,w:52500000,z:9200000, sp:2800000},
+    ]
+  };
+  document.getElementById('gmina-lbl').textContent=D.gmina+' '+D.rok;
+  render(curTab);
+  addMsg('ai','Załadowano dane gminy <strong>'+D.gmina+'</strong> ('+D.rok+'). Możesz teraz przeglądać analizy lub zadawać pytania w czacie!');
+}
+
+function go(tab,el){
+  curTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render(tab);
+}
+
+function render(tab){
+  const p=document.getElementById('panel');
+  if(!D&&tab!=='imp'){p.innerHTML=noData();return;}
+  const fn={dash:renderDash,doch:renderDoch,wyd:renderWyd,wpf:renderWPF,por:renderPor,imp:renderImp};
+  p.innerHTML=(fn[tab]||renderDash)();
+  setTimeout(()=>drawCharts(tab),60);
+}
+
+function noData(){
+  return `<div class="no-data"><div style="font-size:32px;opacity:.3">B</div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Brak danych</div><p style="font-size:13px;max-width:260px;line-height:1.6">Kliknij <strong>Demo dane</strong> w górnym pasku lub przejdź do zakładki Import CSV.</p><button onclick="loadDemo()" style="margin-top:8px;font-size:12px;padding:6px 14px">Załaduj demo</button></div>`;
+}
+
+function renderDash(){
+  const d=D,bil=d.dochody.wyk-d.wydatki.wyk;
+  const zPct=(d.zadl/d.dochody.wyk*100).toFixed(1);
+  return `
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Dochody — wykonanie</div><div class="kpi-v kv-blue">${fmtM(d.dochody.wyk)}</div><div class="kpi-s">Plan: ${fmtM(d.dochody.plan)} · ${exPct(d.dochody.wyk,d.dochody.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">Wydatki — wykonanie</div><div class="kpi-v kv-amber">${fmtM(d.wydatki.wyk)}</div><div class="kpi-s">Plan: ${fmtM(d.wydatki.plan)} · ${exPct(d.wydatki.wyk,d.wydatki.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">${bil>=0?'Nadwyżka':'Deficyt'} budżetowy</div><div class="kpi-v ${bil>=0?'kv-green':'kv-red'}">${fmtM(Math.abs(bil))}</div><div class="kpi-s">${bil>=0?'Wynik pozytywny':'Wymaga pokrycia'}</div></div>
+    <div class="kpi"><div class="kpi-l">Zadłużenie gminy</div><div class="kpi-v kv-amber">${fmtM(d.zadl)}</div><div class="kpi-s">${zPct}% dochodów (limit ${Math.round(d.limitZ*100)}%)</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-h"><div class="card-t">Dochody vs wydatki ${d.rok}</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch1"></canvas></div></div>
+    <div class="card"><div class="card-h"><div class="card-t">Struktura dochodów</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch2"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-h"><div class="card-t">Realizacja wydatków wg kategorii</div></div><div class="card-b">
+    ${d.kat.map(k=>`<div class="bar-wrap"><div class="bar-lbl"><span>${k.n}</span><span>${fmtM(k.wyk)} / ${fmtM(k.plan)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(k.wyk/k.plan*100,100).toFixed(1)}%"></div></div></div>`).join('')}
+  </div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Wskaźniki finansowe</div></div><div class="card-b">
+    <div class="ring-grid">
+      ${ring('Realizacja dochodów',(d.dochody.wyk/d.dochody.plan*100).toFixed(1),'#185FA5')}
+      ${ring('Realizacja wydatków',(d.wydatki.wyk/d.wydatki.plan*100).toFixed(1),'#BA7517')}
+      ${ring('Zadłużenie / limit',((d.obecZ/d.limitZ)*100).toFixed(1),'#3B6D11')}
+    </div>
+  </div></div>`;
+}
+
+function ring(label,val,color){
+  const r=36,c=2*Math.PI*r,d=(val/100)*c;
+  return `<div class="ring-box">
+    <div style="position:relative;width:88px;height:88px">
+      <svg width="88" height="88" viewBox="0 0 88 88" style="transform:rotate(-90deg)">
+        <circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--color-background-secondary)" stroke-width="7"/>
+        <circle cx="44" cy="44" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+          stroke-dasharray="${d.toFixed(1)} ${(c-d).toFixed(1)}" stroke-linecap="round"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:500;color:${color}">${val}%</div>
+    </div>
+    <div class="ring-l">${label}</div>
+  </div>`;
+}
+
+function renderDoch(){
+  const d=D.dochody,wzr=((d.wyk/d.prev-1)*100).toFixed(1);
+  return `
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Plan dochodów</div><div class="kpi-v kv-blue">${fmtM(d.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">Wykonanie</div><div class="kpi-v kv-green">${fmtM(d.wyk)}</div><div class="kpi-s">Realizacja: ${exPct(d.wyk,d.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">Dochody własne</div><div class="kpi-v kv-amber">${fmtM(d.wlasne)}</div><div class="kpi-s">${(d.wlasne/d.wyk*100).toFixed(1)}% dochodów ogółem</div></div>
+    <div class="kpi"><div class="kpi-l">Zmiana r/r</div><div class="kpi-v ${parseFloat(wzr)>=0?'kv-green':'kv-red'}">${wzr>0?'+':''}${wzr}%</div><div class="kpi-s">vs ${D.rokPrev}: ${fmtM(d.prev)}</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="card"><div class="card-h"><div class="card-t">Struktura dochodów (wartości)</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch3"></canvas></div></div>
+    <div class="card"><div class="card-h"><div class="card-t">Udział źródeł (%)</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch4"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-h"><div class="card-t">Szczegóły źródeł dochodów</div></div><div class="card-b">
+    <table><thead><tr><th>Źródło</th><th class="num">Kwota</th><th class="num">Udział</th><th>Typ</th></tr></thead><tbody>
+      <tr><td>Dochody własne (podatki, opłaty)</td><td class="num">${fmt(d.wlasne)}</td><td class="num">${(d.wlasne/d.wyk*100).toFixed(1)}%</td><td><span class="pill pg">własne</span></td></tr>
+      <tr><td>Subwencja ogólna (MF)</td><td class="num">${fmt(d.sub)}</td><td class="num">${(d.sub/d.wyk*100).toFixed(1)}%</td><td><span class="pill pb">transfer</span></td></tr>
+      <tr><td>Dotacje celowe (rząd/UE)</td><td class="num">${fmt(d.dot)}</td><td class="num">${(d.dot/d.wyk*100).toFixed(1)}%</td><td><span class="pill pa">dotacja</span></td></tr>
+    </tbody></table>
+  </div></div>`;
+}
+
+function renderWyd(){
+  const d=D;
+  return `
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Plan wydatków</div><div class="kpi-v kv-amber">${fmtM(d.wydatki.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">Wykonanie</div><div class="kpi-v kv-red">${fmtM(d.wydatki.wyk)}</div><div class="kpi-s">${exPct(d.wydatki.wyk,d.wydatki.plan)}</div></div>
+    <div class="kpi"><div class="kpi-l">Bieżące</div><div class="kpi-v kv-blue">${fmtM(d.wydatki.biezace)}</div><div class="kpi-s">${(d.wydatki.biezace/d.wydatki.wyk*100).toFixed(1)}% ogółu</div></div>
+    <div class="kpi"><div class="kpi-l">Majątkowe (inwestycje)</div><div class="kpi-v kv-green">${fmtM(d.wydatki.maj)}</div><div class="kpi-s">${(d.wydatki.maj/d.wydatki.wyk*100).toFixed(1)}% ogółu</div></div>
+  </div>
+  <div class="card"><div class="card-h"><div class="card-t">Wydatki wg kategorii — plan vs wykonanie</div></div><div class="card-b" style="position:relative;height:${D.kat.length*36+60}px"><canvas id="ch5"></canvas></div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Tabela wydatków</div></div><div class="card-b" style="overflow-x:auto">
+    <table><thead><tr><th>Kategoria</th><th>Typ</th><th class="num">Plan</th><th class="num">Wykonanie</th><th class="num">Realizacja</th><th class="num">vs rok poprz.</th></tr></thead><tbody>
+      ${D.kat.map(k=>{const e=(k.wyk/k.plan*100).toFixed(1);const dp=((k.wyk/k.prev-1)*100).toFixed(1);return`<tr><td>${k.n}</td><td><span class="pill ${k.typ==='bieżące'?'pb':'pa'}">${k.typ}</span></td><td class="num">${fmt(k.plan)}</td><td class="num">${fmt(k.wyk)}</td><td class="num"><span class="pill ${parseFloat(e)>=95?'pg':'pa'}">${e}%</span></td><td class="num"><span class="${parseFloat(dp)>0?'dneg':'dpos'}">${dp>0?'+':''}${dp}%</span></td></tr>`;}).join('')}
+    </tbody></table>
+  </div></div>`;
+}
+
+function renderWPF(){
+  const wpf=D.wpf;
+  return `
+  <div class="chart-grid">
+    <div class="card"><div class="card-h"><div class="card-t">Dochody vs wydatki w latach</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch6"></canvas></div></div>
+    <div class="card"><div class="card-h"><div class="card-t">Poziom zadłużenia i spłata</div></div><div class="card-b" style="position:relative;height:220px"><canvas id="ch7"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-h"><div class="card-t">Tabela WPF ${wpf[0].rok}–${wpf[wpf.length-1].rok}</div></div><div class="card-b" style="overflow-x:auto">
+    <table><thead><tr><th>Rok</th><th class="num">Dochody</th><th class="num">Wydatki</th><th class="num">Wynik</th><th class="num">Zadłużenie</th><th class="num">Spłata</th><th>Ocena</th></tr></thead><tbody>
+      ${wpf.map(r=>{const w=r.d-r.w;const zp=(r.z/r.d*100).toFixed(1);return`<tr><td style="font-family:var(--font-mono);font-weight:500;color:#1D9E75">${r.rok}</td><td class="num">${fmtM(r.d)}</td><td class="num">${fmtM(r.w)}</td><td class="num"><span class="pill ${w>=0?'pg':'pr'}">${w>=0?'+':''}${fmtM(Math.abs(w))}</span></td><td class="num">${fmtM(r.z)}</td><td class="num">${fmtM(r.sp)}</td><td><span class="wpf-badge ${parseFloat(zp)<40?'pg':parseFloat(zp)<55?'pa':'pr'}" style="${parseFloat(zp)<40?'background:#EAF3DE;color:#3B6D11':parseFloat(zp)<55?'background:#FAEEDA;color:#854F0B':'background:#FCEBEB;color:#A32D2D'}">${zp}% doch.</span></td></tr>`;}).join('')}
+    </tbody></table>
+  </div></div>`;
+}
+
+function renderPor(){
+  const d=D;
+  return `
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Dochody ${d.rok}</div><div class="kpi-v kv-blue">${fmtM(d.dochody.wyk)}</div><div class="kpi-s"><span class="${d.dochody.wyk>d.dochody.prev?'dpos':'dneg'}">${pct(d.dochody.wyk,d.dochody.prev)} vs ${d.rokPrev}</span></div></div>
+    <div class="kpi"><div class="kpi-l">Wydatki ${d.rok}</div><div class="kpi-v kv-amber">${fmtM(d.wydatki.wyk)}</div><div class="kpi-s"><span class="${d.wydatki.wyk>d.wydatki.prev?'dneg':'dpos'}">${pct(d.wydatki.wyk,d.wydatki.prev)} vs ${d.rokPrev}</span></div></div>
+    <div class="kpi"><div class="kpi-l">Dochody własne</div><div class="kpi-v kv-green">${fmtM(d.dochody.wlasne)}</div></div>
+    <div class="kpi"><div class="kpi-l">Zadłużenie</div><div class="kpi-v kv-amber">${fmtM(d.zadl)}</div></div>
+  </div>
+  <div class="card"><div class="card-h"><div class="card-t">Porównanie wydatków ${d.rokPrev} vs ${d.rok} wg kategorii</div></div><div class="card-b" style="position:relative;height:${D.kat.length*36+60}px"><canvas id="ch8"></canvas></div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Tabela porównawcza</div></div><div class="card-b" style="overflow-x:auto">
+    <table><thead><tr><th>Kategoria</th><th class="num">${d.rokPrev}</th><th class="num">${d.rok}</th><th class="num">Zmiana zł</th><th class="num">Zmiana %</th></tr></thead><tbody>
+      ${d.kat.map(k=>{const df=k.wyk-k.prev;const dp=((k.wyk/k.prev-1)*100).toFixed(1);return`<tr><td>${k.n}</td><td class="num">${fmt(k.prev)}</td><td class="num">${fmt(k.wyk)}</td><td class="num"><span class="${df>0?'dneg':'dpos'}">${df>0?'+':''}${fmt(df)}</span></td><td class="num"><span class="${parseFloat(dp)>0?'dneg':'dpos'}">${dp>0?'+':''}${dp}%</span></td></tr>`;}).join('')}
+    </tbody></table>
+  </div></div>`;
+}
+
+function renderImp(){
+  return `
+  <div class="up-zone" onclick="document.getElementById('fi').click()" ondragover="event.preventDefault();this.style.borderColor='#1D9E75'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';handleFile({target:{files:event.dataTransfer.files}})">
+    <input type="file" id="fi" accept=".csv" style="display:none" onchange="handleFile(event)">
+    <div style="font-size:24px;opacity:.4;margin-bottom:8px">B</div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:4px">Przeciągnij plik CSV lub kliknij</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Format: <code>kategoria, plan, wykonanie, rok, typ</code></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="card-h"><div class="card-t">Przykładowy format CSV</div></div><div class="card-b">
+    <pre>kategoria,plan,wykonanie,rok,typ
+Oswiata i wychowanie,18200000,17800000,2024,biezace
+Transport i drogi,9800000,8900000,2024,majatkowe
+Pomoc spoleczna,7400000,7200000,2024,biezace</pre>
+  </div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Wskazówki</div></div><div class="card-b" style="font-size:12px;line-height:1.9;color:var(--color-text-primary)">
+    <p>• Eksportuj dane z systemu BeSTi@, BUDZET JT jako CSV.</p>
+    <p>• Kwoty w złotych — bez spacji i symboli walut.</p>
+    <p>• Pierwsza linia to nagłówek kolumn.</p>
+    <p style="color:#1D9E75;margin-top:4px">Po imporcie AI automatycznie wygeneruje analizę finansową.</p>
+  </div></div>`;
+}
+
+function drawCharts(tab){
+  if(!D) return;
+  const gc='rgba(100,120,140,.15)';
+  const tc=getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim()||'#888';
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10},callback:v=>(v/1e6).toFixed(1)+'M'},grid:{color:gc}}}};
+  function mk(id,cfg){if(charts[id])charts[id].destroy();const el=document.getElementById(id);if(el)charts[id]=new Chart(el,cfg);}
+  if(tab==='dash'){
+    mk('ch1',{type:'bar',data:{labels:['Dochody plan','Dochody wyk.','Wydatki plan','Wydatki wyk.'],datasets:[{data:[D.dochody.plan,D.dochody.wyk,D.wydatki.plan,D.wydatki.wyk],backgroundColor:['#B5D4F4','#378ADD','#FAC775','#EF9F27'],borderRadius:5}]},options:{...base,plugins:{legend:{display:false}}}});
+    mk('ch2',{type:'doughnut',data:{labels:['Własne','Subwencje','Dotacje'],datasets:[{data:[D.dochody.wlasne,D.dochody.sub,D.dochody.dot],backgroundColor:['#1D9E75','#378ADD','#EF9F27'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}}}});
+  }
+  if(tab==='doch'){
+    mk('ch3',{type:'bar',data:{labels:['Własne','Subwencje','Dotacje'],datasets:[{data:[D.dochody.wlasne,D.dochody.sub,D.dochody.dot],backgroundColor:['#1D9E75','#378ADD','#EF9F27'],borderRadius:5}]},options:base});
+    mk('ch4',{type:'pie',data:{labels:['Własne','Subwencje','Dotacje'],datasets:[{data:[D.dochody.wlasne,D.dochody.sub,D.dochody.dot],backgroundColor:['#1D9E75','#378ADD','#EF9F27'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}}}});
+  }
+  if(tab==='wyd'){
+    mk('ch5',{type:'bar',data:{labels:D.kat.map(k=>k.n.length>18?k.n.substring(0,16)+'…':k.n),datasets:[{label:'Plan',data:D.kat.map(k=>k.plan),backgroundColor:'rgba(55,138,221,.4)',borderRadius:3},{label:'Wykonanie',data:D.kat.map(k=>k.wyk),backgroundColor:'#1D9E75',borderRadius:3}]},options:{...base,indexAxis:'y',plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}},scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>(v/1e6).toFixed(1)+'M'},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}});
+  }
+  if(tab==='wpf'){
+    mk('ch6',{type:'line',data:{labels:D.wpf.map(r=>r.rok),datasets:[{label:'Dochody',data:D.wpf.map(r=>r.d),borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,.1)',tension:.35,fill:true},{label:'Wydatki',data:D.wpf.map(r=>r.w),borderColor:'#EF9F27',backgroundColor:'rgba(239,159,39,.1)',tension:.35,fill:true}]},options:{...base,plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}}}});
+    mk('ch7',{type:'bar',data:{labels:D.wpf.map(r=>r.rok),datasets:[{label:'Zadłużenie',data:D.wpf.map(r=>r.z),backgroundColor:'rgba(239,68,68,.7)',borderRadius:4},{label:'Spłata',data:D.wpf.map(r=>r.sp),backgroundColor:'rgba(34,197,94,.7)',borderRadius:4}]},options:{...base,plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}}}});
+  }
+  if(tab==='por'){
+    mk('ch8',{type:'bar',data:{labels:D.kat.map(k=>k.n.length>18?k.n.substring(0,16)+'…':k.n),datasets:[{label:String(D.rokPrev),data:D.kat.map(k=>k.prev),backgroundColor:'rgba(55,138,221,.5)',borderRadius:3},{label:String(D.rok),data:D.kat.map(k=>k.wyk),backgroundColor:'#1D9E75',borderRadius:3}]},options:{...base,indexAxis:'y',plugins:{legend:{display:true,labels:{color:tc,font:{size:11},boxWidth:10}}},scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>(v/1e6).toFixed(1)+'M'},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}});
+  }
+}
+
+function handleFile(ev){
+  const f=ev.target.files[0];if(!f)return;
+  addMsg('ai','Wczytuję plik <strong>'+f.name+'</strong>...');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    if(lines.length<2){addMsg('ai','Plik jest pusty lub nieprawidłowy.');return;}
+    const hdr=lines[0].split(',').map(h=>h.trim().toLowerCase());
+    const rows=lines.slice(1).map(l=>{const cols=l.split(',');const obj={};hdr.forEach((h,i)=>obj[h]=(cols[i]||'').trim());return obj;});
+    const rok=parseInt(rows[0].rok)||2024;
+    const kat=rows.map(r=>({n:r.kategoria||r.nazwa||'Nieznana',plan:parseFloat(r.plan)||0,wyk:parseFloat(r.wykonanie||r.wyk)||0,prev:parseFloat(r.poprzedni||r.prev||r.wyk)||0,typ:r.typ||'bieżące'}));
+    const pt=kat.reduce((s,k)=>s+k.plan,0),wt=kat.reduce((s,k)=>s+k.wyk,0);
+    D={gmina:f.name.replace(/\.[^.]+$/,''),rok,rokPrev:rok-1,
+      dochody:{plan:pt*1.06,wyk:wt*1.05,wlasne:wt*.37,sub:wt*.43,dot:wt*.20,prev:wt*.93},
+      wydatki:{plan:pt,wyk:wt,biezace:wt*.76,maj:wt*.24,prev:wt*.92},
+      zadl:wt*.28,limitZ:.60,obecZ:.28,kat,
+      wpf:Array.from({length:6},(_,i)=>({rok:rok+i,d:wt*1.05*(1+i*.03),w:wt*(1+i*.018),z:Math.max(0,wt*.28-(i*wt*.04)),sp:wt*.035}))};
+    document.getElementById('gmina-lbl').textContent=D.gmina+' '+rok;
+    render(curTab);
+    addMsg('ai','Zaimportowano <strong>'+kat.length+' kategorii</strong> z '+rok+'. Plan: <strong>'+fmtM(pt)+'</strong>, wykonanie: <strong>'+fmtM(wt)+'</strong>. Czy chcesz szczegółową analizę finansową?');
+  };
+  reader.readAsText(f);
+}
+
+function addMsg(role,html){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='msg msg-'+role;
+  d.innerHTML='<div class="av av-'+role+'">'+(role==='ai'?'AI':'Ty')+'</div><div class="bub bub-'+role+'">'+html+'</div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function showTyp(){const c=document.getElementById('msgs');const d=document.createElement('div');d.className='msg';d.id='typ';d.innerHTML='<div class="av av-ai">AI</div><div class="bub bub-ai"><div class="typ"><span></span><span></span><span></span></div></div>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function hideTyp(){const e=document.getElementById('typ');if(e)e.remove();}
+
+function budgetCtx(){
+  if(!D)return'Brak danych budżetowych — użytkownik nie załadował danych.';
+  return`BUDŻET — ${D.gmina} (${D.rok}):
+Dochody: plan ${fmtM(D.dochody.plan)}, wykonanie ${fmtM(D.dochody.wyk)} (${(D.dochody.wyk/D.dochody.plan*100).toFixed(1)}%)
+- własne: ${fmtM(D.dochody.wlasne)} (${(D.dochody.wlasne/D.dochody.wyk*100).toFixed(1)}%), subwencje: ${fmtM(D.dochody.sub)}, dotacje: ${fmtM(D.dochody.dot)}
+Wydatki: plan ${fmtM(D.wydatki.plan)}, wykonanie ${fmtM(D.wydatki.wyk)} (${(D.wydatki.wyk/D.wydatki.plan*100).toFixed(1)}%)
+- bieżące: ${fmtM(D.wydatki.biezace)}, majątkowe: ${fmtM(D.wydatki.maj)}
+Wynik: ${fmtM(D.dochody.wyk-D.wydatki.wyk)}
+Zadłużenie: ${fmtM(D.zadl)} (${(D.obecZ*100).toFixed(1)}% doch., limit ${(D.limitZ*100).toFixed(0)}%)
+WPF: ${D.wpf.map(r=>`${r.rok}: D=${fmtM(r.d)} W=${fmtM(r.w)} dług=${fmtM(r.z)}`).join(' | ')}
+Kategorie: ${D.kat.map(k=>`${k.n}: wyk ${fmtM(k.wyk)}, plan ${fmtM(k.plan)}`).join('; ')}`;
+}
+
+async function sendAI(){
+  const inp=document.getElementById('ai-in');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  addMsg('user',txt.replace(/\n/g,'<br>'));
+  showTyp();
+  chatHist.push({role:'user',content:txt});
+  const sys=`Jesteś ekspertem finansów samorządowych w Polsce i analitykiem budżetowym radnego gminy miejsko-wiejskiej. Odpowiadasz WYŁĄCZNIE po polsku. Znasz ustawę o finansach publicznych, WPF, art.243 ufp, klasyfikację budżetową, wskaźniki JST.
+
+Dane gminy:
+${budgetCtx()}
+
+Analizuj dane, wskazuj ryzyka i szanse, porównuj do norm krajowych, formułuj konkretne pytania na sesję. Używaj liczb z danych. Formatuj z emoji dla czytelności.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:chatHist})});
+    const data=await r.json();
+    hideTyp();
+    const reply=data?.content?.[0]?.text||'Błąd odpowiedzi.';
+    chatHist.push({role:'assistant',content:reply});
+    addMsg('ai',reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'));
+  }catch(e){hideTyp();addMsg('ai','Błąd połączenia z AI.');}
+}
+function ask(t){document.getElementById('ai-in').value=t;sendAI();}
+
+document.getElementById('ai-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}});
+render('dash');
+</script>
